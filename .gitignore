@@ -1,0 +1,3 @@
+# Your own settings stay out of Git
+config.sh
+*.gpg
