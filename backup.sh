@@ -152,7 +152,9 @@ case ${1:-} in
     read -rp "Press Enter to close this window. " _ || true
     exit ;;
   remember)
-    command -v secret-tool >/dev/null || die "please install secret-tool first (see the README)"
+    command -v secret-tool >/dev/null || die "the keychain tool is not installed. To install it:
+  Debian or Ubuntu:  sudo apt install libsecret-tools
+  Fedora:            sudo dnf install libsecret"
     load_config; find_drive
     [ -e "$DEST/passphrase-check.gpg" ] || die "do a backup first, so there is a passphrase to check against"
     get_passphrase typed

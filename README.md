@@ -115,7 +115,7 @@ There are prompts for Claude Code on [Linux](prompts/linux.md) and [Windows](pro
 - This is one extra copy in one place. For anything you can't lose, keep another copy somewhere else.
 - Unplug the drive when the backup is done. A drive that is always connected can be lost along with the PC.
 - To remove the plug-in window: `./install.sh uninstall`. Your backups are left alone.
-- Tested on Debian 13 with KDE. Other desktops should work, but haven't been tried yet.
+- Tested on Debian 13 with KDE, using a real drive. The keychain option and other desktops should work, but haven't been tried on a real setup yet.
 
 ## Licence
 
