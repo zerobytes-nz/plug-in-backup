@@ -7,7 +7,7 @@
 #   restore.sh list    show the file names without unpacking anything
 #
 # backup.sh keeps a copy of this on the drive, so on a new PC you can open a
-# terminal there and run:  bash restore.sh
+# terminal in that folder and run:  bash restore.sh
 # Needs: gpg, tar, zstd
 set -euo pipefail
 shopt -s nullglob
@@ -20,6 +20,18 @@ case $MODE in
   help|-h|--help) sed -n '2,/^set /{/^set /d;s/^# \{0,1\}//;p}' "$0"; exit ;;
   *) die "usage: restore.sh [view|list]" ;;
 esac
+
+# Double-clicked in a file manager? Then there is no terminal, so open one.
+if [ ! -t 0 ] && [ ! -t 1 ] && [ ! -t 2 ] && [ ! -p /dev/stdin ]; then
+  run=(bash "$(realpath "$0")" "$MODE")
+  # "view" already waits before it closes. The others need a pause at the end.
+  [ "$MODE" = view ] || run=(bash -c '"$@"; read -rp "Press Enter to close this window. " _' _ "${run[@]}")
+  if   command -v konsole        >/dev/null; then exec konsole -e "${run[@]}"
+  elif command -v gnome-terminal >/dev/null; then exec gnome-terminal -- "${run[@]}"
+  elif command -v xterm          >/dev/null; then exec xterm -e "${run[@]}"
+  fi
+  die "please run this in a terminal"
+fi
 
 VIEW=
 cleanup() {
@@ -43,11 +55,12 @@ if [ "${#files[@]}" -eq 0 ]; then
   CONFIG=${PLUG_IN_BACKUP_CONFIG:-$HOME/.config/plug-in-backup/config.sh}
   [ -f "$CONFIG" ] || die "no backups here. Run the copy of restore.sh that is on the backup drive"
   DRIVE_UUID=$(cd "$HOME"; source "$CONFIG"; printf '%s' "$DRIVE_UUID")
+  DRIVE_FOLDER=$(cd "$HOME"; DRIVE_FOLDER=plug-in-backup; source "$CONFIG"; printf '%s' "$DRIVE_FOLDER")
   if ! findmnt -S "UUID=$DRIVE_UUID" >/dev/null; then
     [ -e "/dev/disk/by-uuid/$DRIVE_UUID" ] || die "the backup drive is not plugged in"
     udisksctl mount -b "/dev/disk/by-uuid/$DRIVE_UUID" >/dev/null
   fi
-  DIR=$(findmnt -nfo TARGET -S "UUID=$DRIVE_UUID")
+  DIR=$(findmnt -nfo TARGET -S "UUID=$DRIVE_UUID")/$DRIVE_FOLDER
   files=("$DIR"/*.tar.zst.gpg)
 fi
 [ "${#files[@]}" -gt 0 ] || die "no backups found in $DIR"

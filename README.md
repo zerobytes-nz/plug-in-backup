@@ -38,7 +38,7 @@ Plug in your drive, then:
 ./install.sh
 ```
 
-It lists your drives and asks which one to use. It never formats or erases a drive.
+It lists your drives and asks which one to use. It never formats or erases a drive. Backups go in their own `plug-in-backup` folder, so other files on the drive are left alone.
 
 Choose what to back up:
 
@@ -79,11 +79,13 @@ Programs running under your login can read it while the keychain is unlocked. To
 
 ## Look inside or restore
 
-Open **View backup** from your app menu, or run:
+Open **View backup** from your app menu, double-click `view-backup.sh` on the drive, or run:
 
 ```bash
 ~/.local/share/plug-in-backup/view-backup.sh
 ```
+
+If a double-click opens the script as text, your file manager is set not to run scripts. Use the command instead.
 
 To unpack a backup into a new folder:
 
@@ -97,7 +99,7 @@ To only list the file names:
 ~/.local/share/plug-in-backup/restore.sh list
 ```
 
-On a new PC, open a terminal on the drive and run `bash restore.sh`. With no scripts at all:
+On a new PC, open a terminal in the `plug-in-backup` folder on the drive and run `bash restore.sh`. With no scripts at all:
 
 ```bash
 mkdir restored && gpg -d history-DATE.tar.zst.gpg | tar --zstd -x -C restored

@@ -5,6 +5,9 @@
 # The drive to back up to. Find it with:  lsblk -o NAME,SIZE,LABEL,UUID
 DRIVE_UUID="PASTE-YOUR-UUID"
 
+# Backups go in this folder on the drive. Other files on the drive are left alone.
+DRIVE_FOLDER="plug-in-backup"
+
 # How many dated "history" backups to keep
 KEEP=30
 

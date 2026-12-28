@@ -32,10 +32,15 @@ trap 'exit 130' HUP INT TERM
 load_config() {
   [ -f "$CONFIG" ] || die "no settings found at $CONFIG. Run install.sh first"
   cd "$HOME"                       # so wildcards in the settings match there
-  KEEP=30 HISTORY=() OVERWRITE=() EXCLUDE=()
+  KEEP=30 DRIVE_FOLDER=plug-in-backup HISTORY=() OVERWRITE=() EXCLUDE=()
+  # Check it on its own first, so a typo gives a clear message
+  bash -eu "$CONFIG" >/dev/null || die "there is a mistake in your settings (the line number is above).
+Every note needs a # in front, and every list needs its closing bracket.
+To fix it:  nano $CONFIG"
   # shellcheck source=config.example.sh
   source "$CONFIG"
   [ "${DRIVE_UUID:-PASTE-YOUR-UUID}" != PASTE-YOUR-UUID ] || die "set DRIVE_UUID in $CONFIG"
+  [[ $DRIVE_FOLDER =~ ^[A-Za-z0-9_-]+$ ]] || die "DRIVE_FOLDER must be one folder name: letters, numbers, - and _"
   [[ $KEEP =~ ^[1-9][0-9]*$ ]] || die "KEEP must be a whole number, 1 or more"
 }
 
@@ -47,7 +52,8 @@ find_drive() {
   fi
   DEST=$(findmnt -nfo TARGET -S "UUID=$DRIVE_UUID")
   [ -n "$DEST" ] || die "could not mount the backup drive"
-  [ -w "$DEST" ] || die "you do not have permission to write to $DEST"
+  DEST=$DEST/$DRIVE_FOLDER
+  mkdir -p "$DEST" 2>/dev/null && [ -w "$DEST" ] || die "you do not have permission to write to $DEST"
 }
 
 # The passphrase goes through a pipe, so it never shows in the process list
